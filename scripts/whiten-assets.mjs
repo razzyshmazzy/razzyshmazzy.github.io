@@ -14,8 +14,8 @@ import { chromium } from 'playwright';
 import { writeFileSync } from 'fs';
 
 const JOBS = [
-  { url: 'http://localhost:3000/phage/phage-logo.png', out: 'public/phage/phage-logo-white.png' },
-  { url: 'http://localhost:3000/phage/phage-subtitle.png', out: 'public/phage/phage-subtitle-white.png' },
+  { url: 'http://localhost:3000/phage-art/phage-logo.png', out: 'public/phage-art/phage-logo-white.png' },
+  { url: 'http://localhost:3000/phage-art/phage-subtitle.png', out: 'public/phage-art/phage-subtitle-white.png' },
 ];
 
 const b = await chromium.launch();

@@ -55,18 +55,18 @@ export default function PhageSection() {
         aria-label="Yui says: i have a blog — read Phage"
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/phage/yui.png" alt="" aria-hidden="true" />
+        <img src="/phage-art/yui.png" alt="" aria-hidden="true" />
       </a>
 
       {/* Center column: the logo stack. Perfectly centered in the viewport. */}
       <div className="phage-center">
         <a className="phage-logo-link" href={PHAGE_URL} aria-label="Phage — my blog">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img className="phage-logo" src="/phage/phage-logo-white.png" alt="PHAGE" />
+          <img className="phage-logo" src="/phage-art/phage-logo-white.png" alt="PHAGE" />
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             className="phage-subtitle"
-            src="/phage/phage-subtitle-white.png"
+            src="/phage-art/phage-subtitle-white.png"
             alt="in all my fragmented theory"
           />
         </a>
