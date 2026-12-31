@@ -11,6 +11,13 @@ const RIPPLE_AMPLITUDE = 4;
 const RIPPLE_DECAY = 0.6;
 const RIPPLE_DELAY = 60; // ms per letter distance
 
+// The spring is integrated at a fixed 60 steps/sec (see STEP_MS) rather than
+// once per animation frame, so it evolves at the same real-time rate on any
+// display — a 60Hz laptop and a 144Hz monitor look identical. Without this the
+// per-frame integration ran ~2.4× faster on high-refresh screens.
+const STEP_MS = 1000 / 60;
+const MAX_FRAME_MS = 100; // cap catch-up after the tab was backgrounded
+
 interface LetterState {
   offsets: Float64Array;
   velocities: Float64Array;
@@ -18,6 +25,8 @@ interface LetterState {
   activeIndex: number; // which letter the cursor is on, -1 if none
   animating: boolean;
   rafId: number | null;
+  lastTime: number; // timestamp of the previous frame (0 = fresh start)
+  acc: number; // leftover time not yet consumed by a fixed step
 }
 
 export default function NewtonCradleText() {
@@ -30,29 +39,45 @@ export default function NewtonCradleText() {
     activeIndex: -1,
     animating: false,
     rafId: null,
+    lastTime: 0,
+    acc: 0,
   });
   const timersRef = useRef<ReturnType<typeof setTimeout>[]>([]);
 
-  const animate = useCallback(() => {
+  const animate = useCallback((now: number) => {
     const s = stateRef.current;
-    let anyMoving = false;
 
+    // Accumulate real elapsed time, then consume it in fixed 60fps steps. This
+    // decouples the simulation speed from the display's refresh rate.
+    if (s.lastTime === 0) s.lastTime = now;
+    const frame = Math.min(now - s.lastTime, MAX_FRAME_MS);
+    s.lastTime = now;
+    s.acc += frame;
+
+    while (s.acc >= STEP_MS) {
+      for (let i = 0; i < n; i++) {
+        const target = s.hovered[i] ? HOVER_TARGET : 0;
+        const displacement = s.offsets[i] - target;
+        const springForce = -SPRING_K * displacement;
+
+        s.velocities[i] += springForce;
+        s.velocities[i] *= DAMPING;
+        s.offsets[i] += s.velocities[i];
+
+        if (Math.abs(displacement) < 0.05 && Math.abs(s.velocities[i]) < 0.05) {
+          s.offsets[i] = target;
+          s.velocities[i] = 0;
+        }
+      }
+      s.acc -= STEP_MS;
+    }
+
+    // Paint current positions and decide whether anything is still in motion
+    // (settled letters were snapped to their exact target with zero velocity).
+    let anyMoving = false;
     for (let i = 0; i < n; i++) {
       const target = s.hovered[i] ? HOVER_TARGET : 0;
-      const displacement = s.offsets[i] - target;
-      const springForce = -SPRING_K * displacement;
-
-      s.velocities[i] += springForce;
-      s.velocities[i] *= DAMPING;
-      s.offsets[i] += s.velocities[i];
-
-      if (Math.abs(displacement) < 0.05 && Math.abs(s.velocities[i]) < 0.05) {
-        s.offsets[i] = target;
-        s.velocities[i] = 0;
-      } else {
-        anyMoving = true;
-      }
-
+      if (s.offsets[i] !== target || s.velocities[i] !== 0) anyMoving = true;
       const span = spansRef.current[i];
       if (span) {
         span.style.transform = `translateY(${s.offsets[i]}px)`;
@@ -64,6 +89,8 @@ export default function NewtonCradleText() {
     } else {
       s.animating = false;
       s.rafId = null;
+      s.lastTime = 0;
+      s.acc = 0;
     }
   }, [n]);
 
@@ -71,6 +98,8 @@ export default function NewtonCradleText() {
     const s = stateRef.current;
     if (!s.animating) {
       s.animating = true;
+      s.lastTime = 0; // fresh clock so the first frame doesn't jump
+      s.acc = 0;
       s.rafId = requestAnimationFrame(animate);
     }
   }, [animate]);
