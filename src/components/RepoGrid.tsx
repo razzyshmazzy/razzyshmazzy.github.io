@@ -21,6 +21,7 @@ const IMAGE_OVERRIDES: Record<string, string> = {
   atlens: '/screenshots/atlens.png',
   cipher: '/screenshots/cipher.png',
   phage: '/screenshots/phage.png',
+  goatedcontext: '/screenshots/goatedcontext.png',
 };
 
 function RepoCard({ repo }: { repo: Repo }) {

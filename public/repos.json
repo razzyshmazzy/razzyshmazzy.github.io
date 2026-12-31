@@ -3,6 +3,18 @@
   "owner": "razzyshmazzy",
   "repos": [
     {
+      "name": "goatedcontext",
+      "description": "Your agent is now omniscient across repos",
+      "image": null,
+      "language": "TypeScript",
+      "stars": 2,
+      "url": "https://github.com/razzyshmazzy/goatedcontext",
+      "homepage": null,
+      "updatedAt": "2026-10-17T03:13:09Z",
+      "topics": [],
+      "summary": null
+    },
+    {
       "name": "phage",
       "description": "My blog",
       "image": null,

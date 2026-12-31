@@ -652,6 +652,324 @@ body {
 }
 
 /* ═══════════════════════════════════════════════════
+   PHAGE SECTION — the blog, living directly in the starfield
+   ═══════════════════════════════════════════════════ */
+
+/* Symmetrical three-column grid: Yui | logo stack | empty. The two outer
+   tracks are equal (minmax(0,1fr)), so the centre column — and therefore the
+   PHAGE logo — lands on the true horizontal centre of the viewport no matter
+   how wide Yui is. Yui lives in the left track and can only shrink it, never
+   shift the centre. */
+.phage-section {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  /* No row gap — the read link (row 2) is spaced by its own margin. Column gap
+     only. */
+  gap: 0 2.5rem;
+  max-width: 1340px;
+  margin: 0 auto;
+  /* Bottom padding trimmed to absorb the taller (2×) "click to read phage"
+     link; the extra -20px balances the +20px nudge on the link's top margin, so
+     the link sits 20px lower while the divider below stays exactly where it is. */
+  padding: clamp(4rem, 11vh, 9rem) 1.5rem calc(clamp(2.5rem, 6.6vh, 5rem) - 20px);
+}
+
+/* The flanks stretch to fill their grid track and position the image with flex,
+   so the image's max-width:100% resolves against the real track width (not a
+   shrink-wrapped box). That lets it reach full height on desktop yet shrink
+   without overflow on narrow screens. */
+.phage-yui {
+  grid-column: 1;
+  grid-row: 1;
+  justify-self: stretch;
+  align-self: center;
+  display: flex;
+  justify-content: flex-end; /* hug the logo side */
+  min-width: 0;
+  line-height: 0;
+  outline: none;
+}
+.phage-yui img {
+  /* auto width + auto height bounded by max-* scales the image uniformly, so it
+     always keeps its aspect ratio — capped by height normally, by width only if
+     the track gets very narrow. */
+  width: auto;
+  height: auto;
+  max-height: clamp(220px, 28vw, 340px);
+  max-width: 100%;
+  display: block;
+  filter: drop-shadow(0 8px 24px rgba(0, 0, 0, 0.45));
+}
+.phage-yui:focus-visible img {
+  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline-offset: 6px;
+}
+
+/* Icarus — right-hand counterweight to Yui. Decorative, static. */
+.phage-icarus {
+  grid-column: 3;
+  grid-row: 1;
+  justify-self: stretch;
+  align-self: center;
+  display: flex;
+  justify-content: flex-start; /* hug the logo side */
+  min-width: 0;
+  line-height: 0;
+}
+.phage-icarus img {
+  width: auto;
+  height: auto;
+  max-height: clamp(210px, 27vw, 330px);
+  max-width: 100%;
+  display: block;
+  filter: drop-shadow(0 8px 24px rgba(0, 0, 0, 0.45));
+}
+
+.phage-center {
+  grid-column: 2;
+  grid-row: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  min-width: 0;
+}
+
+.phage-logo-link {
+  display: block;
+  text-decoration: none;
+  outline: none;
+}
+/* The logo + subtitle are the original hand-drawn PHAGE art, recoloured to
+   white ink on transparent (scripts/whiten-assets.mjs) so they sit directly on
+   the black starfield. */
+.phage-logo {
+  display: block;
+  width: min(500px, 80vw);
+  height: auto;
+  margin: 0 auto;
+  opacity: 0.95;
+  transition: opacity 0.25s ease, filter 0.25s ease;
+}
+.phage-subtitle {
+  display: block;
+  width: min(600px, 88vw);
+  height: auto;
+  margin: 0.4rem auto 0;
+  opacity: 0.8;
+}
+.phage-logo-link:hover .phage-logo,
+.phage-logo-link:focus-visible .phage-logo {
+  opacity: 1;
+  filter: drop-shadow(0 0 18px rgba(255, 255, 255, 0.28));
+}
+.phage-logo-link:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.45);
+  outline-offset: 10px;
+  border-radius: 6px;
+}
+
+.phage-excerpt {
+  margin: 2.6rem auto 0;
+  max-width: 600px;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-style: italic;
+  font-size: clamp(1.05rem, 1.7vw, 1.3rem);
+  line-height: 1.72;
+  color: #dcdcdc;
+  text-wrap: balance;
+}
+.phage-excerpt-source {
+  display: block;
+  margin-top: 0.85rem;
+  font-style: normal;
+  font-size: 0.9rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #9e9e9e;
+}
+
+.phage-read {
+  /* Its own full-width row, centered, so its width never affects the centre
+     column (and thus never squeezes Yui/Icarus). */
+  grid-column: 1 / -1;
+  grid-row: 2;
+  justify-self: center;
+  display: inline-block;
+  /* Deliberately large top margin so the link lands in — and fills — the open
+     space between the excerpt and the star divider below. The +20px nudges it
+     down (the section's bottom padding is reduced by the same 20px to keep the
+     divider fixed). */
+  margin-top: calc(clamp(2.75rem, 7vh, 5rem) + 20px);
+  font-family: 'Comic Sans MS', 'Comic Sans', 'Chalkboard SE', 'Marker Felt', cursive;
+  font-size: clamp(2.8rem, 5.2vw, 4.2rem);
+  line-height: 1.05;
+  text-transform: lowercase;
+  letter-spacing: 0.01em;
+  text-decoration: none;
+  /* Molten-gold text with a highlight band that sweeps across on a loop — the
+     "shimmer". The gold itself is the gradient (clipped to the glyphs); the
+     drop-shadow gives it a soft glow. No positional movement on hover. */
+  color: #e0b667; /* fallback if background-clip:text is unsupported */
+  background: linear-gradient(
+    100deg,
+    #e0b667 0%,
+    #e0b667 42%,
+    #fff3cf 50%,
+    #e0b667 58%,
+    #e0b667 100%
+  );
+  background-size: 250% 100%;
+  background-position: 150% 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 0 12px rgba(227, 181, 102, 0.4));
+  animation: phage-read-shimmer 5s linear infinite;
+  transition: filter 0.2s ease;
+}
+.phage-read:hover,
+.phage-read:focus-visible {
+  /* Brighter / stronger glow only — stays put, no translate. */
+  filter: drop-shadow(0 0 20px rgba(240, 200, 110, 0.7)) brightness(1.12);
+  outline: none;
+}
+@keyframes phage-read-shimmer {
+  from { background-position: 150% 0; }
+  to   { background-position: -50% 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .phage-read {
+    animation: none;
+    background-position: 50% 0;
+  }
+}
+
+/* Stack below 1024px: narrower than this the centre content (logo + subtitle)
+   leaves too little room for the flanks, so Yui goes above the logo and Icarus
+   steps aside. */
+@media (max-width: 1024px) {
+  .phage-section {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    gap: 0.75rem;
+    padding-top: clamp(2.5rem, 7vh, 4rem);
+  }
+  .phage-yui {
+    grid-column: 1;
+    grid-row: auto;
+    justify-self: center;
+    justify-content: center;
+    order: -1;
+    margin-bottom: 0.5rem;
+  }
+  .phage-yui img {
+    max-height: clamp(140px, 36vw, 200px);
+  }
+  .phage-center {
+    grid-column: 1;
+    grid-row: auto;
+  }
+  .phage-read {
+    grid-column: 1;
+    grid-row: auto;
+  }
+  .phage-icarus {
+    display: none;
+  }
+}
+
+/* ═══════════════════════════════════════════════════
+   PROJECT NAV — star divider + landscape buttons
+   (ported from phage-landscapes.html; canvas is transparent so the site's
+    own starfield shows through — no second starfield is drawn)
+   ═══════════════════════════════════════════════════ */
+
+.project-nav {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  padding: 0.5rem 1rem 2rem;
+}
+.project-nav__stage {
+  position: relative;
+  width: min(100%, 1280px);
+  aspect-ratio: 1280 / 440;
+  min-width: 0;
+}
+.project-nav__stage canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+}
+.project-nav__stage button {
+  appearance: none;
+  position: absolute;
+  top: 36.36%;
+  width: 41.25%;
+  height: 38.18%;
+  padding: 0;
+  background: none;
+  border: none;
+  cursor: pointer;
+  border-radius: 12px;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.project-nav__stage button:first-of-type { left: 7.5%; }
+.project-nav__stage button:last-of-type { right: 7.5%; }
+.project-nav__stage button:focus-visible {
+  outline: 2px solid ivory;
+  outline-offset: 6px;
+}
+@media (max-width: 820px) {
+  .project-nav__stage {
+    width: min(100%, 620px);
+    aspect-ratio: 620 / 600;
+  }
+  .project-nav__stage button { width: 85.16%; height: 28%; }
+  .project-nav__stage button:first-of-type { left: 7.42%; top: 22.67%; }
+  .project-nav__stage button:last-of-type { right: 7.42%; top: 58.67%; }
+}
+
+/* ═══════════════════════════════════════════════════
+   PROJECT REVEAL — one collection at a time, smooth expand/collapse
+   ═══════════════════════════════════════════════════ */
+
+.project-reveal {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition: grid-template-rows 0.5s ease, opacity 0.4s ease;
+}
+.project-reveal.open {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+.project-reveal__inner {
+  overflow: hidden;
+  min-height: 0;
+}
+/* Replay a soft fade whenever the shown collection swaps (RepoGrid is keyed
+   on the active category). */
+.project-reveal .repos-grid {
+  animation: project-reveal-fade 0.45s ease both;
+}
+@keyframes project-reveal-fade {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .project-reveal { transition: opacity 0.2s ease; }
+  .project-reveal .repos-grid { animation: none; }
+}
+
+/* ═══════════════════════════════════════════════════
    PAGE WRAPPER
    ═══════════════════════════════════════════════════ */
 
